@@ -6,6 +6,27 @@ Writes a 596-character DIY recipe for a Dior Sauvage style EDT
 
 import os
 
+# Drop counts per note group (1 drop ~= 0.05 ml). They must add up to
+# 72 drops = 3.6 ml = exactly 12% of the 30 ml bottle.
+TOP_BERGAMOT = 24
+HEART_LAVENDER = 14
+HEART_PEPPER = 7
+HEART_ANISE = 4
+BASE_AMBROXAN = 12
+BASE_VANILLA = 11
+
+TOTAL_DROPS = (
+    TOP_BERGAMOT
+    + HEART_LAVENDER
+    + HEART_PEPPER
+    + HEART_ANISE
+    + BASE_AMBROXAN
+    + BASE_VANILLA
+)
+BOTTLE_ML = 30.0
+ML_PER_DROP = 0.05
+TARGET_CONCENTRATION = 0.12
+
 ENTRY = (
     "Fresh-spice Sauvage, 30 ml EDT at 12%: 72 drops oils (3.6 ml) "
     "in 26.4 ml perfumer's alcohol. 1) Top first: 24 drops Calabrian "
@@ -20,7 +41,20 @@ ENTRY = (
 )
 
 
+def validate():
+    """Fail loudly if the recipe drifts from its own numbers."""
+    if TOTAL_DROPS != 72:
+        raise ValueError(f"drop total is {TOTAL_DROPS}, expected 72")
+    concentration = TOTAL_DROPS * ML_PER_DROP / BOTTLE_ML
+    if abs(concentration - TARGET_CONCENTRATION) > 1e-9:
+        raise ValueError(f"concentration is {concentration}, expected 0.12")
+    size = len(ENTRY.encode("utf-8"))
+    if not 1 <= size <= 1000:
+        raise ValueError(f"entry.txt would be {size} bytes, gate is 1-1000")
+
+
 def main():
+    validate()
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
